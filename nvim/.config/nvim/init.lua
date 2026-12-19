@@ -157,11 +157,16 @@ require("lazy").setup({
             vim.g.loaded_netrw = 1
             vim.g.loaded_netrwPlugin = 1
 
+            -- Only enable git integration when inside a Git repository, and give
+            -- git commands enough timeout headroom to avoid nil wait() results on
+            -- slow filesystems (nvim-tree/git/utils.lua:29).
+            local in_git_repo = vim.fs.find(".git", { path = vim.fn.getcwd(), upward = true })[1] ~= nil
+
             require("nvim-tree").setup({
                 git = {
-                    enable = true,
+                    enable = in_git_repo,
                     show_on_dirs = true,
-                    timeout = 400,
+                    timeout = 2000,
                 },
                 renderer = {
                     highlight_git = "all",
